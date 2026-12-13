@@ -1,160 +1,367 @@
 # Privacy-Preserving and Secure Cloud-Based Academic Credential Verification System
 
-Phase 1 full-stack foundation for a privacy-preserving, cryptographically verifiable academic credential platform.
+A secure web-based platform for issuing, managing, sharing, and verifying academic credentials while preserving student privacy through cryptographic security and selective disclosure.
 
-## Technology Stack
+## 📌 Overview
 
-- **Frontend:** React 19, TypeScript, Vite 6, Tailwind CSS v4, React Router, Axios, Lucide React
-- **Backend:** Java 21, Spring Boot 3.5.x, Maven, Spring Web, Spring Data JPA, Spring Security, Bean Validation, MySQL Connector/J
-- **Database:** MySQL 8.x
-- **Planned Security & Cryptography (Upcoming Phases):** SHA-256, Ed25519 digital signatures, AES-256-GCM, BCrypt, JWT authentication
+Academic credential verification is an important process in education and recruitment. Traditional verification methods often involve manual communication between educational institutions and organizations, making the process time-consuming and potentially exposing unnecessary student information.
 
-## Prerequisites
+The **Privacy-Preserving and Secure Cloud-Based Academic Credential Verification System (ACVS)** addresses these challenges through a secure digital platform.
 
-- **Java Development Kit (JDK):** Java 21 (`JAVA_HOME` pointing to JDK 21)
-- **Apache Maven:** 3.9+ (using Java 21)
-- **Node.js:** `v20.15.0` or higher (Vite 6 supports Node `^18.0.0 || ^20.0.0 || >=22.0.0`)
-- **npm:** 10.x
-- **MySQL:** 8.0+ (local MySQL Server 8.0 service or Docker Desktop with `docker compose`)
-- **Git:** 2.30+
+The system enables authorized institutions to issue digitally signed academic credentials, allows students to manage their credentials and control information sharing, and provides verifiers with a mechanism to validate credential authenticity.
 
-## Project Structure
+It combines digital signatures, encryption, role-based access control, and SD-JWT selective disclosure to provide secure and privacy-preserving academic credential verification.
+
+## 🎯 Objectives
+
+- Develop a secure platform for academic credential issuance and verification.
+- Implement role-based authentication and authorization.
+- Protect academic credentials using cryptographic techniques.
+- Enable selective disclosure of academic information.
+- Provide student-controlled consent for information sharing.
+- Support credential verification and revocation.
+- Maintain audit records for important system activities.
+
+## ✨ Key Features
+
+### 1. Role-Based Authentication
+- Supports four user roles: Admin, Institution, Student, and Verifier.
+- JWT-based stateless authentication.
+- BCrypt password hashing.
+- Role-based access restrictions.
+
+### 2. Institution Management
+- Institution registration.
+- Administrator approval workflow.
+- Access to credential issuance for approved institutions.
+
+### 3. Secure Credential Issuance
+- Academic credential creation.
+- Unique credential ID generation.
+- Ed25519 digital signatures.
+- Secure credential storage.
+
+### 4. Privacy-Preserving Selective Disclosure
+- SD-JWT-based selective disclosure.
+- SHA-256 disclosure digests.
+- Sharing of only the required academic claims.
+- Student-controlled disclosure approval.
+
+### 5. Secure Credential Storage
+- AES-256-GCM encryption for stored credential data.
+- Private signing keys maintained outside the database.
+- Configurable key storage location.
+
+### 6. Credential Sharing and Verification
+- QR-based sharing references.
+- Secure, revocable share links.
+- Digital signature verification.
+- Credential status validation.
+
+### 7. Credential Revocation and Auditing
+- Credential revocation with a mandatory reason.
+- Revoked credentials are rejected during verification.
+- Audit records for important system activities.
+
+## 👥 User Roles
+
+| Role | Responsibilities |
+|---|---|
+| Admin | Manage users and review institution registration requests. |
+| Institution | Register and issue academic credentials after approval. |
+| Student | View credentials and manage disclosure requests. |
+| Verifier | Request academic information and verify credential presentations. |
+
+## 🛠️ Technology Stack
+
+### Frontend
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+
+### Backend
+- Java 21
+- Spring Boot 3.5.16
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- Maven
+
+### Database
+- MySQL 8.0
+
+### Security and Cryptography
+- JSON Web Tokens (JWT)
+- BCrypt
+- Ed25519 Digital Signatures
+- SD-JWT Selective Disclosure
+- SHA-256
+- AES-256-GCM
+
+### Development Tools
+- Visual Studio Code
+- Git and GitHub
+- Node.js
+- Maven
+
+## 🔐 Security Architecture
+
+The project incorporates multiple security mechanisms:
+
+| Technology | Purpose |
+|---|---|
+| JWT | Stateless user authentication |
+| BCrypt | Secure password hashing |
+| Ed25519 | Digital signing and signature verification |
+| SD-JWT | Selective disclosure of credential claims |
+| SHA-256 | Disclosure digest generation |
+| AES-256-GCM | Encryption of stored credential data |
+| Role-Based Access Control | Restricts operations according to user roles |
+
+**Selective Disclosure Example:**
+
+Suppose a verifier needs to check a student's degree and graduation year.
+
+Instead of sharing the complete academic credential, the student can approve the disclosure of only the required claims.
+
+This reduces unnecessary exposure of personal academic information.
+
+## 🏗️ System Architecture
+
+The application follows a frontend-backend architecture.
 
 ```text
-academic-credential-verification/
-  backend/                  # Spring Boot 3.5 (Java 21) REST API
-    src/main/java/com/acvs/
-      config/               # Security and CORS configuration
-      controller/           # REST controllers (/api/health)
-      crypto/               # Reserved for SHA-256, Ed25519, AES-256-GCM
-      dto/                  # Request/response records
-      entity/               # Reserved for JPA entities
-      exception/            # Global REST exception handler
-      repository/           # Reserved for Spring Data JPA repositories
-      security/             # Reserved for JWT & authentication components
-      service/              # Business logic services
-      util/                 # Shared helpers
-    src/main/resources/
-      application.yml       # Environment-driven configuration
-  frontend/                 # React + TypeScript + Vite + Tailwind CSS
-  documentation/            # Architecture and design documentation
-    architecture.md
-  docker-compose.yml        # Optional MySQL 8 container setup
-  .env.example              # Environment variable template (no real secrets)
-  .gitignore
-  README.md
+             USERS
+               |
+    +----------+----------+
+    |          |          |
+   Admin   Institution  Student
+               |
+            Verifier
+               |
+               v
+       React + TypeScript
+          (Frontend)
+               |
+          REST APIs
+               |
+               v
+       Spring Boot Backend
+               |
+      +--------+---------+
+      |        |         |
+ Authentication Business  Cryptographic
+   & Security    Logic      Services
+      |        |         |
+      +--------+---------+
+               |
+               v
+           MySQL DB
 ```
 
-## Environment Setup
+## 📂 Project Structure
 
-1. Create a `.env` file in the repository root from the template:
+The repository is organized into frontend and backend components.
 
-   ```powershell
-   Copy-Item .env.example .env
-   ```
+```text
+Academic-Credential-Verification/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── ...
+│   ├── public/
+│   ├── package.json
+│   └── ...
+│
+├── backend/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   └── resources/
+│   │   └── test/
+│   ├── pom.xml
+│   └── ...
+│
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
 
-2. Update `.env` with your local MySQL credentials, JWT secret, and provisioning secret (never commit `.env` to Git):
-   - `DB_HOST`, `DB_PORT`, `DB_NAME`
-   - `DB_USERNAME`, `DB_PASSWORD`
-   - `JPA_DDL_AUTO=update` (creates/updates Phase 2 tables in MySQL automatically on startup)
-   - `JWT_SECRET` (required, minimum 32 characters for HMAC-SHA256)
-   - `PROVISIONING_SECRET` (required only when approving pending institution accounts)
-   - `MYSQL_ROOT_PASSWORD` (required if starting MySQL via Docker)
+*Note: The directory names above represent the intended organization. Adjust them if your repository uses different folder names.*
 
-3. Ensure your database exists (when using a local MySQL 8 installation):
+## ⚙️ Installation and Setup
 
-   ```sql
-   CREATE DATABASE IF NOT EXISTS acvs_db;
-   CREATE USER IF NOT EXISTS 'acvs_user'@'localhost' IDENTIFIED BY '<your_password>';
-   GRANT ALL PRIVILEGES ON acvs_db.* TO 'acvs_user'@'localhost';
-   FLUSH PRIVILEGES;
-   ```
+### Prerequisites
 
-   Or, if using Docker:
+Install the following before running the application:
 
-   ```powershell
-   docker compose up -d
-   ```
+- Java Development Kit (JDK) 21
+- Maven 3.9+
+- Node.js 20+
+- MySQL 8.0+
+- Git
 
-## Running the Application
+### 1. Clone the Repository
 
-### 1. Start the Backend (Spring Boot)
+```bash
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+```
 
-```powershell
+```bash
+cd Academic-Credential-Verification
+```
+
+### 2. Database Configuration
+
+Create a MySQL database:
+
+```sql
+CREATE DATABASE acvs_db;
+```
+
+Configure the database connection using the environment variables supported by the backend.
+
+Example:
+
+```env
+DB_USERNAME=your_mysql_username
+DB_PASSWORD=your_mysql_password
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=acvs_db
+JPA_DDL_AUTO=validate
+```
+
+Do not commit actual database credentials or passwords to GitHub.
+
+### 3. Backend Setup
+
+Navigate to the backend directory:
+
+```bash
 cd backend
+```
+
+Configure the required environment variables and signing-key storage settings.
+
+Run the backend:
+
+```bash
 mvn spring-boot:run
 ```
 
-The backend listens on `http://localhost:8080` by default.
+The backend starts using the configured application port.
 
-Verify the health-check endpoint:
+### 4. Frontend Setup
 
-```powershell
-Invoke-RestMethod http://localhost:8080/api/health
-```
+Open another terminal and navigate to the frontend directory:
 
-Expected response:
-
-```json
-{
-  "status": "UP",
-  "service": "academic-credential-verification",
-  "message": "Academic Credential Verification backend is running",
-  "javaVersion": "21.0.13.1",
-  "timestamp": "2026-11-29T16:30:00Z"
-}
-```
-
-### 2. Start the Frontend (Vite + React)
-
-In a separate terminal:
-
-```powershell
+```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser. The landing page displays the project title and live connection status from `GET /api/health`, along with Sign In and Registration flows.
+Open the local URL displayed in the terminal to access the application.
 
-### 3. Phase 2 Authentication Endpoints & Institution Approval
+## 🧪 Testing
 
-- `POST /api/auth/register` — Public registration for `STUDENT` or `VERIFIER` accounts (`201 Created`). Self-registration as `INSTITUTION` is blocked (`403 Forbidden`).
-- `POST /api/auth/institution-requests` — Submits an `INSTITUTION` onboarding request (`202 Accepted`, status `PENDING_APPROVAL`, `trustedIssuer=false`).
-- `POST /api/auth/login` — Authenticates active users and returns a Bearer JWT (`200 OK`).
-- `GET /api/auth/me` — Returns the authenticated user's profile without password hashes (`200 OK`).
-- `POST /api/provisioning/institutions/{userId}/approve` — Controlled approval endpoint requiring the `X-Provisioning-Secret` header matching `PROVISIONING_SECRET` in `.env`:
-  ```powershell
-  Invoke-RestMethod -Method Post `
-    -Uri "http://localhost:8080/api/provisioning/institutions/1/approve" `
-    -Headers @{ "X-Provisioning-Secret" = "<your_provisioning_secret>" }
-  ```
+The application has been evaluated through backend testing and frontend build validation.
 
-### 4. Initial Admin Provisioning & Admin Dashboard
+Testing covers:
 
-Public registration (`POST /api/auth/register`) strictly blocks `ADMIN` role assignment (`403 Forbidden`). Provision an initial `ROLE_ADMIN` account using either:
+- User registration and authentication.
+- JWT authentication and authorization.
+- Administrator and institution workflows.
+- Credential issuance.
+- Digital signature operations.
+- Selective disclosure.
+- Credential verification.
+- Credential revocation.
+- Audit logging.
+- Access control and security validation.
 
-1. **Startup Bootstrap (`.env`):** Set `ADMIN_BOOTSTRAP_EMAIL` and `ADMIN_BOOTSTRAP_PASSWORD` (min 8 characters) in `.env` before starting the backend. When no `ADMIN` account exists yet, one initial administrator is created on startup.
-2. **Controlled Provisioning API:**
-   ```powershell
-   Invoke-RestMethod -Method Post `
-     -Uri "http://localhost:8080/api/provisioning/admins" `
-     -Headers @{ "X-Provisioning-Secret" = "<your_provisioning_secret>" } `
-     -ContentType "application/json" `
-     -Body '{"fullName":"System Admin","email":"admin@acvs.edu","password":"<strong_password>"}'
-   ```
+Run backend tests:
 
-Once provisioned, sign in at `http://localhost:5173/admin/login` (or `http://localhost:5173/login`) to access `/admin/dashboard`, `/admin/institutions`, `/admin/users`, and `/admin/audit-logs`.
+```bash
+cd backend
+mvn test
+```
 
-## Build & Test Commands
+Build the frontend:
 
-- **Backend tests & build:**
-  ```powershell
-  cd backend
-  mvn clean test package
-  ```
-- **Frontend type-check & production build:**
-  ```powershell
-  cd frontend
-  npm run build
-  ```
+```bash
+cd frontend
+npm run build
+```
+
+## 📊 Performance Evaluation
+
+The project was evaluated using repeated local measurements.
+
+| Operation | Average Response Time |
+|---|---:|
+| Credential Issuance | 35.90 ms |
+| Credential Verification | 13.27 ms |
+| Disclosure Approval | 19.55 ms |
+| Disclosure Verification | 15.08 ms |
+| Share-Link Resolution | 9.02 ms |
+
+**Evaluation Environment:**
+- Operating System: Windows 11
+- Java: 21.0.13.1
+- H2 Database: 2.3.232 (MySQL compatibility mode)
+- Measurement repetitions: 20
+
+These measurements represent the local experimental environment and should not be interpreted as production cloud performance.
+
+## 🚀 Future Enhancements
+
+- Integration with university management systems.
+- Interoperability with standardized verifiable credential platforms.
+- Production cloud deployment and evaluation.
+- Zero-Knowledge Proof-based predicate verification.
+- Large-scale performance and security evaluation.
+- Enhanced cross-institution credential interoperability.
+
+## 🎓 Project Information
+
+**Project Title:** Privacy-Preserving and Secure Cloud-Based Academic Credential Verification System
+
+**Department:** Computer Science and Engineering
+
+**Institution:** Saveetha Engineering College, Chennai
+
+**Academic Batch:** 2023–2027
+
+**Project Domain:** Cybersecurity, Digital Identity, Privacy-Preserving Systems and Academic Credential Verification
+
+## 👨‍💻 Contributors
+
+- Shanmuga Raj .K 
+- Vineela Shaik
+- Elamukilan .G
+
+## 📄 License
+
+This project is developed for academic and research purposes.
+
+A suitable open-source license can be added if the project is intended for public reuse.
+
+---
+
+**Privacy-Preserving and Secure Academic Credential Verification through Cryptographic Security and Selective Disclosure.**
