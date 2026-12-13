@@ -1,0 +1,26 @@
+spring:
+  config:
+    import: ""
+  datasource:
+    url: jdbc:h2:mem:acvs_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+  jwt:
+    secret: test-only-jwt-signing-key-with-more-than-32-bytes-0123456789
+    expiration-ms: 3600000
+  provisioning:
+    secret: test-provisioning-secret-value
+  keystore:
+    master-secret: test-only-keystore-master-secret-at-least-32-bytes-012345
+    directory: ${java.io.tmpdir}/acvs-test-keystore

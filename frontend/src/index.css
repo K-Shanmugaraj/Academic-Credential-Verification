@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@keyframes acvs-float {
+  0%,
+  100% {
+    transform: perspective(1100px) rotateY(-10deg) rotateX(4deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(1100px) rotateY(-8deg) rotateX(6deg) translateY(-8px);
+  }
+}
+
+@keyframes acvs-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes acvs-orbit {
+  0% {
+    transform: rotateX(74deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(74deg) rotateZ(360deg);
+  }
+}
+
+.acvs-card-3d {
+  animation: acvs-float 6s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.acvs-float-slow {
+  animation: acvs-float-slow 5s ease-in-out infinite;
+}
+
+.acvs-orbit-ring {
+  animation: acvs-orbit 24s linear infinite;
+}
